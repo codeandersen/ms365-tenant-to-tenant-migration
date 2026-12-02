@@ -19,7 +19,7 @@ Generated from `00-Assessment/Collectors.psd1` by `tools/New-CollectorMatrix.ps1
 | Security | Conditional Access | ConditionalAccess | Basic | GET /identity/conditionalAccess/policies | v1.0 | Full | Yes | Entra ID P1 | - | https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-policies | ValidatedLive |
 | Security | Conditional Access | NamedLocations | Basic | GET /identity/conditionalAccess/namedLocations | v1.0 | Full | Yes | - | - | https://learn.microsoft.com/en-us/graph/api/conditionalaccessroot-list-namedlocations | ValidatedLive |
 | Security | Authentication methods | AuthMethodsPolicy | Basic | GET /policies/authenticationMethodsPolicy | v1.0 | Full | Yes | - | - | https://learn.microsoft.com/en-us/graph/api/authenticationmethodspolicy-get | ValidatedLive |
-| Security | MFA registration | MfaRegistration | Basic | GET /reports/authenticationMethods/userRegistrationDetails | v1.0 | Full | Yes | Entra ID P1 | - | https://learn.microsoft.com/en-us/graph/api/userregistrationdetails-list | ValidatedLive |
+| Security | MFA registration | MfaRegistration | Basic | GET /reports/authenticationMethods/userRegistrationDetails | v1.0 | Full | Yes | Entra ID P1 | - | https://learn.microsoft.com/en-us/graph/api/authenticationmethodsroot-list-userregistrationdetails | ValidatedLive |
 | Identity | App registrations | AppRegistrations | Basic | GET /applications | v1.0 | Full | Yes | - | - | https://learn.microsoft.com/en-us/graph/api/application-list | ValidatedLive |
 | Identity | Enterprise applications | EnterpriseApps | Basic | GET /servicePrincipals | v1.0 | Full | Yes | - | Microsoft first-party apps excluded | https://learn.microsoft.com/en-us/graph/api/serviceprincipal-list | ValidatedLive |
 | Security | App permissions | AppPermissions | Advanced | GET /servicePrincipals/{id}/appRoleAssignments per app + GET /oauth2PermissionGrants | v1.0 | Full | Yes | - | One row per app+resource; resource names resolved via one extra call per resource service principal | https://learn.microsoft.com/en-us/graph/api/serviceprincipal-list-approleassignments | NotValidatedLive |
@@ -110,7 +110,7 @@ Generated from `00-Assessment/Collectors.psd1` by `tools/New-CollectorMatrix.ps1
 | Collaboration | Groups | GroupDetails | Advanced | GET /groups/{id}/members/$count + /owners | v1.0 | Partial | Yes | - | Per-group calls; owners capped at first page | https://learn.microsoft.com/en-us/graph/api/group-get-members | NotValidatedLive |
 | Security | Authentication | AuthStrengths | Basic | GET /policies/authenticationStrengthPolicies | v1.0 | Full | Yes | - | - | https://learn.microsoft.com/en-us/graph/api/authenticationstrengthpolicy-list | NotValidatedLive |
 | Identity | Roles and admins | CustomDirectoryRoles | Basic | GET /roleManagement/directory/roleDefinitions?$filter=isBuiltIn eq false | v1.0 | Full | Yes | - | - | https://learn.microsoft.com/en-us/graph/api/unifiedroledefinition-list | NotValidatedLive |
-| Security | PIM | PimAssignments | Basic | GET /roleManagement/directory/roleEligibilitySchedules + /roleAssignmentSchedules | v1.0 | Full | Yes | Entra ID P2 | Requires Entra ID P2 (AAD_PREMIUM_P2) | https://learn.microsoft.com/en-us/graph/api/rolemanagement-directory-list-roleeligibilityschedules | NotValidatedLive |
+| Security | PIM | PimAssignments | Basic | GET /roleManagement/directory/roleEligibilitySchedules + /roleAssignmentSchedules | v1.0 | Full | Yes | Entra ID P2 | Requires Entra ID P2 (AAD_PREMIUM_P2); a denied schedule sets AccessDenied without aborting the section | https://learn.microsoft.com/en-us/graph/api/rolemanagement-directory-list-roleeligibilityschedules | NotValidatedLive |
 | BusinessApps | Enterprise applications | AppOwners | Basic | GET /applications/{id}/owners | v1.0 | Full | Yes | - | One call per app registration | https://learn.microsoft.com/en-us/graph/api/application-list-owners | NotValidatedLive |
 | BusinessApps | App registrations | AppRedirectUris | Basic | GET /applications (web/spa/publicClient) | v1.0 | Full | Yes | - | - | https://learn.microsoft.com/en-us/graph/api/resources/application | NotValidatedLive |
 | Security | App credentials | AppCredentials | Basic | GET /applications + /servicePrincipals (keyCredentials/passwordCredentials) | v1.0 | Full | Yes | - | Metadata only - no secretText or key material | https://learn.microsoft.com/en-us/graph/api/resources/keycredential | NotValidatedLive |
@@ -171,7 +171,7 @@ Delegated permissions are consented interactively (`Connect-MgGraph -Scopes`). A
 | ConditionalAccess | Policy.Read.All | Policy.Read.All | Global Reader |
 | NamedLocations | Policy.Read.All | Policy.Read.All | Global Reader |
 | AuthMethodsPolicy | Policy.Read.All | Policy.Read.All | Global Reader |
-| MfaRegistration | UserAuthenticationMethod.Read.All<br>AuditLog.Read.All | UserAuthenticationMethod.Read.All<br>AuditLog.Read.All | Global Reader |
+| MfaRegistration | AuditLog.Read.All<br>UserAuthenticationMethod.Read.All | AuditLog.Read.All<br>UserAuthenticationMethod.Read.All | Reports Reader<br>Security Reader<br>Global Reader |
 | AppRegistrations | Application.Read.All | Application.Read.All | Global Reader |
 | EnterpriseApps | Application.Read.All<br>Directory.Read.All | Application.Read.All<br>Directory.Read.All | Global Reader |
 | AppPermissions | Application.Read.All<br>Directory.Read.All | Application.Read.All<br>Directory.Read.All | Global Reader |
@@ -262,7 +262,7 @@ Delegated permissions are consented interactively (`Connect-MgGraph -Scopes`). A
 | GroupDetails | Group.Read.All | Group.Read.All | Global Reader |
 | AuthStrengths | Policy.Read.All | Policy.Read.All | Global Reader |
 | CustomDirectoryRoles | RoleManagement.Read.Directory | RoleManagement.Read.Directory | Global Reader |
-| PimAssignments | RoleAssignmentSchedule.Read.Directory<br>RoleEligibilitySchedule.Read.Directory | RoleAssignmentSchedule.Read.Directory<br>RoleEligibilitySchedule.Read.Directory | Global Reader |
+| PimAssignments | RoleAssignmentSchedule.Read.Directory<br>RoleEligibilitySchedule.Read.Directory | RoleAssignmentSchedule.Read.Directory<br>RoleEligibilitySchedule.Read.Directory | Global Reader<br>Privileged Role Administrator |
 | AppOwners | Application.Read.All | Application.Read.All | Global Reader |
 | AppRedirectUris | Application.Read.All | Application.Read.All | Global Reader |
 | AppCredentials | Application.Read.All | Application.Read.All | Global Reader |
@@ -339,6 +339,6 @@ Delegated permissions are consented interactively (`Connect-MgGraph -Scopes`). A
 - `User.Read.All`
 - `UserAuthenticationMethod.Read.All`
 
-## Admin roles (union): Compliance Administrator, eDiscovery Manager, Exchange Administrator, Exchange Recipient, Global Administrator, Global Reader, Intune Administrator, Power BI Administrator, Power Platform Administrator, Reports Reader, SharePoint Administrator, Teams Administrator
+## Admin roles (union): Compliance Administrator, eDiscovery Manager, Exchange Administrator, Exchange Recipient, Global Administrator, Global Reader, Intune Administrator, Power BI Administrator, Power Platform Administrator, Privileged Role Administrator, Reports Reader, Security Reader, SharePoint Administrator, Teams Administrator
 
 

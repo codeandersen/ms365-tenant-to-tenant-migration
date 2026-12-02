@@ -1937,6 +1937,7 @@ function Invoke-Security {
     # https://learn.microsoft.com/en-us/graph/api/rolemanagement-directory-list-roleeligibilityschedules)
     Invoke-Collector -Name 'PimAssignments' -ScriptBlock {
     if (-not (Test-LicenseGate -Capability 'entraP2' -Section 'PIM' -What 'Entra ID P2 (PIM role schedules)')) { return }
+    $schedSucceeded = 0; $schedDenied = 0
     foreach ($sched in @(
         @{ Name = 'PimEligibleAssignments'; Uri = 'https://graph.microsoft.com/v1.0/roleManagement/directory/roleEligibilitySchedules?$select=id,principalId,roleDefinitionId,directoryScopeId,scheduleInfo,memberType,status&$expand=principal($select=displayName,userPrincipalName),roleDefinition($select=displayName)'; Doc = 'https://learn.microsoft.com/en-us/graph/api/rolemanagement-directory-list-roleeligibilityschedules' },
         @{ Name = 'PimActiveAssignments';   Uri = 'https://graph.microsoft.com/v1.0/roleManagement/directory/roleAssignmentSchedules?$select=id,principalId,roleDefinitionId,directoryScopeId,scheduleInfo,memberType,status&$expand=principal($select=displayName,userPrincipalName),roleDefinition($select=displayName)';      Doc = 'https://learn.microsoft.com/en-us/graph/api/rolemanagement-directory-list-roleassignmentschedules' })) {
@@ -1957,20 +1958,46 @@ function Invoke-Security {
                 }
             }
             Export-CsvSafe -Data $sRows -Name "$($sched.Name).csv"
+            $schedSucceeded++
         } catch {
-            if (Test-GraphForbidden $_) { throw }
-            Write-Log "$($sched.Name) failed: $($_.Exception.Message) ($($sched.Doc))" -Level WARN
+            if (Test-GraphForbidden $_) {
+                $denied = "$($sched.Name) denied (403): needs consent for RoleEligibilitySchedule.Read.Directory/RoleAssignmentSchedule.Read.Directory and a role such as Global Reader or Privileged Role Administrator"
+                Write-Log $denied -Level WARN
+                $script:CollectorStatusOverride = 'AccessDenied'
+                $script:CollectorErrorOverride  = $denied
+                $schedDenied++
+            } else {
+                Write-Log "$($sched.Name) failed: $($_.Exception.Message) ($($sched.Doc))" -Level WARN
+            }
         }
     }
-    $script:Summary.metrics.pimUsed = $true
+    if ($schedSucceeded -gt 0) {
+        $script:Summary.metrics.pimUsed = $true
+        if ($schedDenied -gt 0) { $script:CollectorStatusOverride = 'PartialSuccess' }
+    }
     }
 
     # MFA registration
+    Invoke-Collector -Name 'MfaRegistration' -ScriptBlock {
     if (-not $entraP1) {
         $script:Summary.skippedSections['MfaRegistration'] = "Not collected: no license for Entra ID P1 in the tenant (servicePlan AAD_PREMIUM not found among active licenses)"
         return
     }
-    $mfa = Get-GraphAll -Uri 'https://graph.microsoft.com/v1.0/reports/authenticationMethods/userRegistrationDetails?$top=999'
+    try {
+        $mfa = @(Get-GraphAll -Uri 'https://graph.microsoft.com/v1.0/reports/authenticationMethods/userRegistrationDetails?$top=999')
+    } catch {
+        if (Test-GraphForbidden $_) {
+            $denied = "MfaRegistration denied (403): needs AuditLog.Read.All consent and a role such as Reports Reader, Security Reader or Global Reader"
+            Write-Log $denied -Level WARN
+            $script:CollectorStatusOverride = 'AccessDenied'
+            $script:CollectorErrorOverride  = $denied
+        } else {
+            Write-Log "MfaRegistration failed: $($_.Exception.Message)" -Level WARN
+            $script:CollectorStatusOverride = 'DiscoveryFailed'
+            $script:CollectorErrorOverride  = $_.Exception.Message
+        }
+        return
+    }
     $mfaRows = foreach ($m in $mfa) {
         [pscustomobject]@{
             Id                = $m.id
@@ -1986,7 +2013,8 @@ function Invoke-Security {
     }
     Export-CsvSafe -Data $mfaRows -Name 'MfaRegistration.csv'
     $script:Summary.metrics.mfaRegisteredCount = @($mfaRows | Where-Object IsMfaRegistered).Count
-    $script:Summary.metrics.mfaTotalCount      = $mfaRows.Count
+    $script:Summary.metrics.mfaTotalCount      = @($mfaRows).Count
+    }
 }
 
 $script:MicrosoftTenantId = 'f8cdef31-a31e-4b4a-93e4-5f571e91255a'
@@ -4764,7 +4792,8 @@ if ($ServiceGroup) {
                       'Synchronization.Read.All','DelegatedAdminRelationship.Read.All','AdministrativeUnit.Read.All',
                       'RoleAssignmentSchedule.Read.Directory','RoleEligibilitySchedule.Read.Directory')
                 } else {
-                    @('User.Read.All','Directory.Read.All','Organization.Read.All','Domain.Read.All','Policy.Read.All','AuditLog.Read.All')
+                    @('User.Read.All','Directory.Read.All','Organization.Read.All','Domain.Read.All','Policy.Read.All','AuditLog.Read.All',
+                      'RoleManagement.Read.Directory','RoleEligibilitySchedule.Read.Directory','RoleAssignmentSchedule.Read.Directory')
                 }
                 try {
                     Disconnect-MgGraph -ErrorAction SilentlyContinue | Out-Null

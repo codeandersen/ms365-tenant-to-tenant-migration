@@ -9,7 +9,7 @@ BeforeAll {
                'Get-UpnDomain','Invoke-Collector','Get-CollectorRegistryEntry','Test-CollectorLevel',
                'Test-GraphForbidden','Test-LicenseGate','Merge-CollectorRecords',
                'Resolve-TeamsTenantId','Get-DuplicateDisplayNames','Test-ExoCmdlet',
-               'Get-ModuleLoadHint','Test-PathUnderOneDrive')
+               'Get-ModuleLoadHint','Test-PathUnderOneDrive','Invoke-Security','Get-GraphAll')
     $defs = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) |
         Where-Object { $names -contains $_.Name }
     foreach ($d in $defs) { . ([ScriptBlock]::Create($d.Extent.Text)) }
@@ -395,5 +395,94 @@ Describe 'Test-PathUnderOneDrive (Test-ModuleHealth helper)' {
         Test-PathUnderOneDrive -Path 'C:\Program Files\PowerShell\Modules\MicrosoftTeams' -OneDriveRoots $roots |
             Should -BeFalse
         Test-PathUnderOneDrive -Path 'C:\Users\me\OneDriveish\Modules' -OneDriveRoots $roots | Should -BeFalse
+    }
+}
+
+Describe 'Invoke-Security - a denied PIM/MFA call must not abort the section' {
+    BeforeAll {
+        function Invoke-MgGraphRequest {}
+    }
+    BeforeEach {
+        $script:CollectorRecords  = [System.Collections.Generic.List[object]]::new()
+        $script:CollectorWarnings = [System.Collections.Generic.List[string]]::new()
+        $script:CollectorRows     = 0
+        $script:CollectorStatusOverride = $null
+        $script:CollectorErrorOverride  = $null
+        $script:CollectorDepth = 0
+        $script:CollectorNestedThrew = $false
+        $script:CollectorNestedWarnRanges = [System.Collections.Generic.List[object]]::new()
+        $script:CollectorNestedSkips = @{}
+        $script:AppOnly           = $false
+        $script:Level             = 'Deep'
+        $script:LicenseCaps       = @{}
+        $script:Summary.skippedSections = @{}
+        $script:Exported = [System.Collections.Generic.List[string]]::new()
+
+        Mock Test-LicenseGate { $true }
+        Mock Invoke-MgGraphRequest { [pscustomobject]@{} }
+        Mock Export-CsvSafe { param([object[]]$Data, [string]$Name) $script:Exported.Add($Name); $script:CollectorRows += @($Data).Count }
+        Mock Get-GraphAll {
+            param([string]$Uri)
+            if ($Uri -match 'roleEligibilitySchedules|roleAssignmentSchedules') { throw 'PimDenied' }
+            if ($Uri -match 'userRegistrationDetails') {
+                return @([pscustomobject]@{ id='u1'; userPrincipalName='soren@contoso.com'; userDisplayName='Soren'; userType='Member'; isAdmin=$false; isMfaRegistered=$true; isMfaCapable=$true; isSsprRegistered=$true; methodsRegistered=@('microsoftAuthenticatorPush') })
+            }
+            return @()
+        }
+        Mock Test-GraphForbidden { param($Err) $Err.Exception.Message -eq 'PimDenied' -or $Err.Exception.Message -eq 'MfaDenied' }
+    }
+
+    It 'both PIM schedules 403 -> PimAssignments AccessDenied, MfaRegistration still runs' {
+        { Invoke-Security } | Should -Not -Throw
+        ($script:CollectorRecords | Where-Object Collector -eq 'PimAssignments').Status | Should -Be 'AccessDenied'
+        ($script:CollectorRecords | Where-Object Collector -eq 'PimAssignments').Errors | Should -Match 'RoleEligibilitySchedule\.Read\.Directory'
+        $script:Exported | Should -Contain 'MfaRegistration.csv'
+        ($script:CollectorRecords | Where-Object Collector -eq 'MfaRegistration').Status | Should -Be 'Success'
+        $script:Summary.metrics.Contains('pimUsed') | Should -BeFalse
+    }
+
+    It 'one schedule denied + one ok -> PimAssignments PartialSuccess and pimUsed set' {
+        Mock Get-GraphAll {
+            param([string]$Uri)
+            if ($Uri -match 'roleEligibilitySchedules') { throw 'PimDenied' }
+            if ($Uri -match 'roleAssignmentSchedules') {
+                return @([pscustomobject]@{ id='a1'; principalId='p1'; principal=@{userPrincipalName='soren@contoso.com';displayName='Soren'}; roleDefinition=@{displayName='Global Reader'}; roleDefinitionId='r1'; directoryScopeId='/'; memberType='Direct'; status='Provisioned'; scheduleInfo=[pscustomobject]@{startDateTime='2026-01-01';expiration=[pscustomobject]@{endDateTime=''} } })
+            }
+            if ($Uri -match 'userRegistrationDetails') { return @() }
+            return @()
+        }
+        { Invoke-Security } | Should -Not -Throw
+        ($script:CollectorRecords | Where-Object Collector -eq 'PimAssignments').Status | Should -Be 'PartialSuccess'
+        $script:Summary.metrics['pimUsed'] | Should -BeTrue
+    }
+
+    It 'MFA registration 403 -> MfaRegistration AccessDenied, no throw' {
+        Mock Get-GraphAll {
+            param([string]$Uri)
+            if ($Uri -match 'userRegistrationDetails') { throw 'MfaDenied' }
+            return @()
+        }
+        { Invoke-Security } | Should -Not -Throw
+        ($script:CollectorRecords | Where-Object Collector -eq 'MfaRegistration').Status | Should -Be 'AccessDenied'
+        ($script:CollectorRecords | Where-Object Collector -eq 'MfaRegistration').Errors | Should -Match 'AuditLog\.Read\.All'
+        # Security (outer) must not be DiscoveryFailed because a nested collector was denied
+        ($script:CollectorRecords | Where-Object Collector -eq 'Security').Status | Should -Not -Be 'DiscoveryFailed'
+    }
+
+    It 'MFA non-403 error -> MfaRegistration DiscoveryFailed, no throw' {
+        Mock Get-GraphAll {
+            param([string]$Uri)
+            if ($Uri -match 'userRegistrationDetails') { throw 'SomeOtherError' }
+            return @()
+        }
+        { Invoke-Security } | Should -Not -Throw
+        ($script:CollectorRecords | Where-Object Collector -eq 'MfaRegistration').Status | Should -Be 'DiscoveryFailed'
+    }
+}
+
+Describe 'Target-role Graph scope list' {
+    It 'contains the PIM schedule scopes' {
+        $src = Get-Content (Join-Path $PSScriptRoot '..\00-Assessment\Collect-TenantInventory.ps1') -Raw
+        $src | Should -Match "(?s)\} else \{\s*@\('User\.Read\.All','Directory\.Read\.All','Organization\.Read\.All','Domain\.Read\.All','Policy\.Read\.All','AuditLog\.Read\.All',\s*'RoleManagement\.Read\.Directory','RoleEligibilitySchedule\.Read\.Directory','RoleAssignmentSchedule\.Read\.Directory'\)"
     }
 }

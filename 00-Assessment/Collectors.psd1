@@ -84,9 +84,9 @@
            DocsUrl='https://learn.microsoft.com/en-us/graph/api/authenticationmethodspolicy-get'; ValidationStatus='ValidatedLive'; KnownLimitations='' }
         @{ Name='MfaRegistration'; Section='Security'; ServiceGroup='Graph'; Level='Basic'; Workstream='Security'; Workload='MFA registration';
            Output='MfaRegistration.csv'; Endpoint='GET /reports/authenticationMethods/userRegistrationDetails'; ApiVersion='v1.0';
-           DelegatedPermissions=@('UserAuthenticationMethod.Read.All','AuditLog.Read.All'); ApplicationPermissions=@('UserAuthenticationMethod.Read.All','AuditLog.Read.All');
-           AdminRoles=@('Global Reader'); AppOnlySupported=$true; RequiredLicence='Entra ID P1'; Coverage='Full';
-           DocsUrl='https://learn.microsoft.com/en-us/graph/api/userregistrationdetails-list'; ValidationStatus='ValidatedLive'; KnownLimitations='' }
+           DelegatedPermissions=@('AuditLog.Read.All','UserAuthenticationMethod.Read.All'); ApplicationPermissions=@('AuditLog.Read.All','UserAuthenticationMethod.Read.All');
+           AdminRoles=@('Reports Reader','Security Reader','Global Reader'); AppOnlySupported=$true; RequiredLicence='Entra ID P1'; Coverage='Full';
+           DocsUrl='https://learn.microsoft.com/en-us/graph/api/authenticationmethodsroot-list-userregistrationdetails'; ValidationStatus='ValidatedLive'; KnownLimitations='' }
 
         # ---- Apps (Graph child) ----
         @{ Name='AppRegistrations'; Section='Apps'; ServiceGroup='Graph'; Level='Basic'; Workstream='Identity'; Workload='App registrations';

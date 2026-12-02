@@ -56,8 +56,8 @@
         @{ Name='PimAssignments'; Section='Security'; ServiceGroup='Graph'; Level='Basic'; Workstream='Security'; Workload='PIM';
            Output=''; Endpoint='GET /roleManagement/directory/roleEligibilitySchedules + /roleAssignmentSchedules'; ApiVersion='v1.0';
            DelegatedPermissions=@('RoleAssignmentSchedule.Read.Directory','RoleEligibilitySchedule.Read.Directory'); ApplicationPermissions=@('RoleAssignmentSchedule.Read.Directory','RoleEligibilitySchedule.Read.Directory');
-           AdminRoles=@('Global Reader'); AppOnlySupported=$true; RequiredLicence='Entra ID P2'; Coverage='Full';
-           DocsUrl='https://learn.microsoft.com/en-us/graph/api/rolemanagement-directory-list-roleeligibilityschedules'; ValidationStatus='NotValidatedLive'; KnownLimitations='Requires Entra ID P2 (AAD_PREMIUM_P2)' }
+           AdminRoles=@('Global Reader','Privileged Role Administrator'); AppOnlySupported=$true; RequiredLicence='Entra ID P2'; Coverage='Full';
+           DocsUrl='https://learn.microsoft.com/en-us/graph/api/rolemanagement-directory-list-roleeligibilityschedules'; ValidationStatus='NotValidatedLive'; KnownLimitations='Requires Entra ID P2 (AAD_PREMIUM_P2); a denied schedule sets AccessDenied without aborting the section' }
         @{ Name='AppOwners'; Section='Apps'; ServiceGroup='Graph'; Level='Basic'; Workstream='BusinessApps'; Workload='Enterprise applications';
            Output='AppOwners.csv'; Endpoint='GET /applications/{id}/owners'; ApiVersion='v1.0';
            DelegatedPermissions=@('Application.Read.All'); ApplicationPermissions=@('Application.Read.All');
