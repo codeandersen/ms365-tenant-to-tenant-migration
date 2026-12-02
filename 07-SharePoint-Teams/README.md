@@ -38,12 +38,14 @@ steps 1-7). Facts verified against the docs:
 | Cost | licence per 100 GB, EA-only | per-seat subscription |
 | Delta passes | no | yes (incremental) |
 | Redirect | yes | by URL mapping |
-| Teams channels/messages | no | partial (re-creation options) |
+| Teams channels/messages | not moved | partial (newest posts as live posts + HTML 'Message history' tab) |
 | Scale | 4,000 queued, server-side | tool throughput |
 
 ## Archive channel conversations to PDF — `Export-TeamsChannelsToPdf.ps1` (read-only, source)
 
-Channel **messages** do not migrate with either track. This script gives the source
+The Microsoft native tools in this repo do not migrate channel **messages**. Third-party
+tools such as ShareGate move them partially (the newest posts as live posts plus an HTML
+'Message history' tab) — see the sister repo ms365-tenant-migration-sharegate. This script gives the source
 administrator a readable, self-contained PDF archive of every channel in a chosen set
 of teams so they can decide whether a PDF archive is good enough — or whether live
 history needs a third-party import. **Importing messages into the target is a separate
