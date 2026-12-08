@@ -13,6 +13,9 @@ with go/no-go gates. Background material lives in [`docs/`](docs/) — including
 [`docs/Migration-Method-Guide.md`](docs/Migration-Method-Guide.md) (which tool
 moves which workload), [`docs/What-Doesnt-Move.md`](docs/What-Doesnt-Move.md)
 and [`docs/After-Cutover-User-Guide.md`](docs/After-Cutover-User-Guide.md).
+Considering third-party tools? See [`_SaaS-Migration-Tools/`](_SaaS-Migration-Tools/) —
+a vendor-documented capability comparison (native, ShareGate, Quest ODM,
+AvePoint Fly, BitTitan, Cloudiway).
 
 ## Read this first
 
