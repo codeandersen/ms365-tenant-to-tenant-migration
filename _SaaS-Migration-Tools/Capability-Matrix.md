@@ -217,6 +217,8 @@ Table A:
 | Planner | No | Partial [t17] | Partial [t22] | Yes | Not documented |
 | OneNote | No | Yes [t23] | Partial [t24] | Not documented | Partial [t18] |
 | Teams meetings | Partial [t19] | Not documented | Not documented | Not documented | No [t20] |
+| Planner Premium | No | Not documented | No [t42] | No [t43] | Not documented |
+| Teams for Education | No | Not documented | Not documented | Partial [t44] | Partial [t45] |
 
 Table B:
 
@@ -236,6 +238,8 @@ Table B:
 | Planner | Yes | Partial [t35] | Yes | Yes [t36] |
 | OneNote | Yes | Not documented | Partial [t37] | Yes |
 | Teams meetings | Not documented | Not documented | Not documented | Yes [t31] |
+| Planner Premium | Not documented | Not documented | Not documented | Yes [t36] [x1] |
+| Teams for Education | Not documented | Not documented | Not documented | Yes [t46] |
 
 [t1] Migrated post-close of import mode (API limit workaround).
 [t2] 50 most recent posts live in Posts tab; older → Message history tab (authors/timestamps kept); PowerShell raises live count to 500 (product page).
@@ -277,6 +281,11 @@ Table B:
 [t38] Channel messages are posted with the delegated `ChannelMessage.Send` permission plus a configurable conversation prefix (no Teamwork.Migrate.All import), so authorship is not native — confirm; "Reactions" listed under "What's not Migrated" (Teams migration guide).
 [t40] Copy Team / Teams migration support lists: "Reaction" unsupported (×).
 [t41] "Likes & reactions" listed as not migrated (MigrationWiz migrated/not-migrated items).
+[t42] "Premium Planner plans are not supported due to a limitation of Microsoft Graph API" (Quest KB 4378497).
+[t43] Teams support list: "Premium planners are not supported in the migration."
+[t44] Dedicated support list for "Microsoft Education Environment to Microsoft Education Environment Migration"; class-specific objects (assignments, grades) not checked (AvePoint support lists).
+[t45] Classroom-template teams incl. Class Notebook; PLC/Staff notebooks not supported; EDU and custom-template tenants should contact sales for a playbook (Teams FAQ, BitTitan EDU blog).
+[t46] Class, PLC and Staff teams incl. assignments, grades and class notebooks (Teams for Education migration guide).
 
 ## Other workloads
 
@@ -284,11 +293,13 @@ Table A:
 
 | Item | Native | ShareGate | Quest ODM | AvePoint Fly | BitTitan |
 |---|---|---|---|---|---|
-| Power Apps | No | Not documented | Not documented | Yes | Not documented |
-| Power Automate | No | Not documented | Not documented | Partial [x3] | Not documented |
-| Power BI | No | Not documented | Partial [x4] | Not documented | Not documented |
-| Viva Engage / Forms / Bookings | No | Not documented | Not documented | Not documented | Not documented |
-| Intune policies | No | No | Not documented | Not documented | No |
+| Power Apps | No | Not documented | Partial [x7] | Yes | Not documented |
+| Power Automate | No | Not documented | Partial [x7] | Partial [x3] | Not documented |
+| Power BI | No | Not documented | Partial [x4] | No [x9] | Not documented |
+| Viva Engage | No | Not documented | Not documented | No [x9] | Not documented |
+| Forms | No | No [x10] | No [x11] | Not documented | Not documented |
+| Bookings | Not documented | Not documented | Not documented | Not documented | Not documented |
+| Intune policies | No | No | Not documented | No [x9] | No |
 | Google Workspace source | No | Yes | Not documented | Yes | Yes |
 | Licensing model | Per-user / per-100GB licenses | Annual flat subscription per tier | Per source account, tiered + add-ons (quote) | Subscription per user seat/site (quote) | Per-user/per-GB licenses |
 | Deployment | Built-in | Desktop app + web planning | SaaS | SaaS | SaaS |
@@ -302,7 +313,9 @@ Table B:
 | Power Apps | Not documented | Not documented | Not documented | Not documented |
 | Power Automate | Not documented | Not documented | Not documented | Partial [x1] [x5] |
 | Power BI | Not documented | Not documented | Not documented | Partial [x1] [x6] |
-| Viva Engage / Forms / Bookings | Not documented | Not documented | Not documented | Yes [x1] |
+| Viva Engage | Not documented | Not documented | Not documented | Yes [x1] [x12] |
+| Forms | Not documented | Not documented | Not documented | Yes [x1] [x13] |
+| Bookings | Not documented | Not documented | Not documented | Partial [x14] |
 | Intune policies | Not documented | Not documented | Not documented | Not documented |
 | Google Workspace source | Yes | Yes | No [x2] | Not documented |
 | Licensing model | Per-user bundles (published) | Per dest. entity (user/mailbox/100GB shared) | Quote | Annual flat per tier by machine installs |
@@ -315,7 +328,14 @@ Table B:
 [x4] Shared workspaces, reports and semantic models (max 1 GB, subject to data-connection type); dashboards, apps, dataflows, pipelines and personal workspaces unsupported; gateways created manually (user guide "What we migrate", KB 4385146).
 [x5] Cloud flows with connector/resource auto-mapping, sharing and on/off state; desktop flows, CRM flows, run history and environment creation not migrated (Power Automate migration guide).
 [x6] Personal and shared workspaces, reports, datasets, dashboards, refresh schedules and data-source credentials; gateways configured manually; dataflows, apps, paginated reports, scorecards and streaming datasets not migrated (Power BI migration guide).
+[x7] Listed in the "AD & Microsoft 365" and "Plus" subscription plans (discovery only in the "Microsoft 365" plan) on the product page; no detailed scope found in the help docs — marketing claim (quest.com/products/on-demand-migration).
 [x2] Slack→Teams source documented; Google source not found.
+[x9] The tenant-to-tenant migration process lists Viva Engage, Power BI, Stream, Azure Information Protection and Microsoft Intune as "can be migrated: No" (Fly tenant-to-tenant migration process).
+[x10] "Microsoft Forms is a Microsoft 365 workspace that ShareGate Migrate currently does not support" (ShareGate help).
+[x11] "Microsoft forms are currently not supported by On Demand Migration" (Quest KB 4378229).
+[x12] Communities, members, guests (invited), discussions, praise, questions, polls (results as text), replies, likes (other reactions become Like), tags, mentions, files; the target network must already exist (Viva Engage migration guide).
+[x13] Forms and responses ("Move forms and responses without rebuilding from scratch"); user and group forms; dedicated Forms migration guide; capped per tier.
+[x14] Product page lists Bookings (booking pages, staff, services, schedules, customers, configuration), but no Bookings guide exists in the knowledge base — marketing claim.
 
 ## Scale (vendor-documented only)
 

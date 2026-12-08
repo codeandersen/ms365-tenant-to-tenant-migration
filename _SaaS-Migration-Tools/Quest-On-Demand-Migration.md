@@ -51,6 +51,10 @@ SPO site or Team; chats = 2 most recent conversations ≤30 days.
 | Devices | Partial (add-on) | Device migration add-on for workstations. |
 | Google Workspace source | Not documented | No Google source found in ODM docs fetched. |
 | Reporting | Yes | License report, consumption export, per-task reporting in portal. |
+| Planner Premium | No | "Premium Planner plans are not supported due to a limitation of Microsoft Graph API" (<https://support.quest.com/on-demand-migration/kb/4378497/is-odm-is-able-to-migrate-premium-planners>). |
+| Forms | No | "Microsoft forms are currently not supported by On Demand Migration" (<https://support.quest.com/on-demand-migration/kb/4378229/odm-are-microsoft-forms-supported>). |
+| Power Automate / Power Apps | Partial | Listed in the "AD & Microsoft 365" and "Plus" plans (discovery only in the "Microsoft 365" plan) on the product page; no detailed scope in the help docs (<https://www.quest.com/products/on-demand-migration>). |
+| Viva Engage / Bookings / Teams for Education | Not documented | Not found in fetched Quest docs. |
 
 ## Scaling
 

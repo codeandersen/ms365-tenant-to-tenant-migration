@@ -48,6 +48,10 @@ lists).
 | Meeting-link rewrite | Partial | Option to replace Teams meeting links in migrated calendar items; "Web join" links cannot be replaced. |
 | Auto-Complete lists | Partial | Not migrated for M365 Group or archive mailboxes. |
 | Reporting | Yes | Project/mapping dashboards, migration reports, error codes + troubleshooting guide. |
+| Viva Engage / Power BI / Intune | No | Tenant-to-tenant process table lists Viva Engage, Power BI, Stream, Azure Information Protection and Microsoft Intune as "can be migrated: No" (<https://guide.cdn.sharepointguild.com/avepoint/fly-migration-process/tenant-to-tenant-migration-process/index.html>). |
+| Planner Premium | No | "Premium planners are not supported in the migration" (Teams support list). |
+| Teams for Education | Partial | Dedicated Education-to-Education support list; class-specific objects not checked (<https://learn.avepoint.com/fly-support-lists/about-support-lists.html>). |
+| Forms / Bookings | Not documented | Not found in Fly docs. |
 
 ## Key limitation articles
 

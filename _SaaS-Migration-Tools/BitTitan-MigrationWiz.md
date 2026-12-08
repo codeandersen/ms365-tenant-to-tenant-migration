@@ -44,6 +44,9 @@ supported for Teams migrations. Private-chat projects: max 20 concurrent users.
 | Google Workspace source | Yes | MigrationWiz supports Google sources (mailbox/docs). |
 | Devices / Entra ID / Power Platform | No / Not documented | Device & identity-object migration not offered; UserActivation exists for account prep but no AD/Entra object sync. Power Platform not documented. |
 | Reporting | Yes | Per-item migration status, error reports, retry; project-level stats. |
+| Planner (basic) | Yes | Plans, buckets, tasks, checklists, attachments, comments as part of a Teams project (delegated permission in source); created-by/completed-by not migrated, bucket/task order kept on first pass only (<https://help.bittitan.com/hc/en-us/articles/1260805585810-Teams-to-Teams-Migrations-Migrating-Planner-Content>). |
+| Teams for Education | Partial | Classroom-template teams incl. Class Notebook; PLC/Staff notebooks not supported; EDU/custom-template tenants should contact sales for a playbook (<https://www.bittitan.com/blog/from-the-experts/migrating-to-better-educational-collaboration/>). |
+| Planner Premium / Viva Engage / Forms / Bookings | Not documented | Not found in BitTitan help. |
 
 ## Key limitation articles
 

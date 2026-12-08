@@ -48,6 +48,7 @@ Shared Data (SharePoint/Teams per 100 GB).
 | Channel message fidelity | Partial | Direct Mode keeps the original created time, reply chain, inline images, @mentions and file links; reactions, emojis, stickers, rich text, videos, code snippets, quotes, announcements, private and shared channels are out of scope (Teams-to-Teams article). |
 | Google Workspace source | Yes | Core platform pair. |
 | Reporting | Yes | Per-batch/entity reporting; migration audit via console. |
+| Planner Premium / Teams for Education / Viva Engage / Forms / Bookings | Not documented | Not found in CloudM docs (Google Forms → Microsoft 365 is documented, not Microsoft Forms tenant-to-tenant). |
 
 ## Scaling
 

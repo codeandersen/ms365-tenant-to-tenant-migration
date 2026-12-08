@@ -1,6 +1,6 @@
 # Saketa Migrator
 
-Checked: 2026-12-03
+Checked: 2026-12-08
 
 Saketa Migrator is a desktop migration tool focused on SharePoint, Teams,
 Slack→Teams and file-share migrations (tenant-to-tenant and intra-tenant).
@@ -39,6 +39,7 @@ high-speed option, and background execution.
 | Identity/Entra ID | Partial | User & Group Mappings exist for user resolution; no identity-object migration. |
 | Incremental | Partial | Scheduler + copy options; delta-pass behavior not explicitly documented in fetched pages. |
 | Reporting | Yes | "Insightful Analytics", migration reports, bulk-migration reports. |
+| Planner Premium / Teams for Education / Viva Engage / Forms / Bookings | Not documented | Not found in Saketa docs. |
 
 ## Scaling
 

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft 365 tenant-to-tenant migration tools — comparison</title>
+<style>
+:root{--yes:#d9f2dc;--yes-t:#1d6b2e;--part:#fdf3d0;--part-t:#7a5d00;--no:#f9dcdc;--no-t:#a32121;--nd:#ececec;--nd-t:#555;--line:#d8dee4;--bg:#f6f8fa;--acc:#0969da}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;margin:0;color:#1f2328;background:#fff;font-size:14px}
+header{padding:1rem 1.5rem;border-bottom:1px solid var(--line);background:var(--bg)}
+h1{font-size:1.3rem;margin:.1rem 0 .4rem}
+header p{margin:.2rem 0;max-width:70rem}
+.small{font-size:.85rem;color:#555}
+nav.tabs{display:flex;gap:.25rem;padding:.6rem 1.5rem 0;border-bottom:1px solid var(--line);background:var(--bg)}
+nav.tabs button{border:1px solid var(--line);border-bottom:none;background:#eaeef2;padding:.45rem 1rem;border-radius:6px 6px 0 0;cursor:pointer;font-size:.9rem}
+nav.tabs button[aria-selected="true"]{background:#fff;font-weight:600;color:var(--acc)}
+.tabpane{display:none;padding:1rem 1.5rem}
+.tabpane.active{display:block}
+.checker{display:flex;gap:1rem;align-items:flex-start}
+.picker{width:270px;flex:0 0 270px;border:1px solid var(--line);border-radius:6px;max-height:75vh;overflow:auto;padding:.6rem}
+.picker .grp{margin-bottom:.4rem}
+.picker .grp>div{display:flex;align-items:center;gap:.3rem;font-weight:600;padding:.25rem 0}
+.picker label{display:block;padding:.1rem 0 .1rem 1.1rem;cursor:pointer}
+.picker button{font-size:.75rem;padding:.05rem .35rem;cursor:pointer}
+.tablewrap{overflow:auto;max-height:80vh;border:1px solid var(--line);border-radius:6px;flex:1}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:.35rem .6rem;text-align:left;vertical-align:top;white-space:nowrap}
+thead th{position:sticky;top:0;background:#eef1f4;z-index:2}
+tbody th{position:sticky;left:0;background:#fff;z-index:1;font-weight:600;max-width:320px;white-space:normal}
+tr.ghead td{position:sticky;top:2rem;background:var(--line);color:#222;font-weight:600;font-size:.8rem;z-index:1;white-space:normal}
+.vcard .groups{font-size:.7rem;color:#555;margin-top:.3rem;max-width:220px;white-space:normal}
+td.cell{text-align:center;cursor:default}
+td.cell[tabindex]{cursor:pointer}
+td.cell[tabindex]:focus{outline:2px solid var(--acc);outline-offset:-2px}
+td.yes{background:var(--yes);color:var(--yes-t);font-weight:600}
+td.partial{background:var(--part);color:var(--part-t)}
+td.no{background:var(--no);color:var(--no-t)}
+td.nd{background:var(--nd);color:var(--nd-t)}
+td.other{color:#333}
+.summary{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem}
+.vcard{border:1px solid var(--line);border-radius:6px;padding:.45rem .6rem;min-width:150px;background:#fff}
+.vcard h4{margin:.1rem 0 .25rem;font-size:.85rem}
+.vcard div{font-size:.75rem;color:#444}
+.toggles{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
+.toggles label{display:inline-flex;gap:.3rem;align-items:center;cursor:pointer}
+#pop{position:fixed;z-index:10;max-width:26rem;max-height:60vh;overflow:auto;background:#fff;border:1px solid #8c959f;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:.8rem;display:none;font-size:.85rem}
+#pop h5{margin:.1rem 0 .4rem;font-size:.85rem}
+#pop .fn{margin:.35rem 0}
+#pop .fid{font-weight:600;color:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.8rem}
+.pcard{border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;overflow-wrap:anywhere}
+td.cell{overflow-wrap:anywhere}
+.pcard h3{margin:.1rem 0 .5rem;font-size:1rem}
+.pcard .pkg{border-top:1px dashed var(--line);padding:.4rem 0}
+.pcard .pkg:first-of-type{border-top:none}
+.pcard b{font-size:.9rem}
+.pcard .pr{font-weight:600;color:#1d6b2e}
+.calc{border:1px solid var(--line);border-radius:8px;padding:.9rem;margin-top:1.2rem;max-width:60rem}
+.calc input[type=number]{width:7rem;padding:.2rem}
+.calc table{margin-top:.6rem}
+.calc td,.calc th{white-space:normal}
+kbd,b{white-space:normal}
+.mono{font-family:Consolas,monospace;font-size:.8rem}
+@media print{
+  nav.tabs,.picker,.toggles,.noprint{display:none}
+  .tabpane{display:block!important;padding:0}
+  .tabpane:not(.active){display:none!important}
+  .checker{display:block}
+  .tablewrap{max-height:none;overflow:visible}
+}
+@media(max-width:1100px){.checker{flex-direction:column}.picker{width:100%;flex:none;max-height:30vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Microsoft 365 tenant-to-tenant migration tools — comparison</h1>
+  <p class="small" id="checkdates"></p>
+  <p class="small">Based on public vendor documentation on the check dates shown. <b>"Not documented" does not mean "No"</b> — it means the vendor's docs do not say. Prices are list prices, excluding discounts and services. Verify with the vendor and pilot test before buying.</p>
+  <p class="small" id="mdlinks"></p>
+</header>
+<nav class="tabs" role="tablist" aria-label="Views">
+  <button role="tab" id="tab-cov"  aria-controls="pane-cov"  aria-selected="true">Coverage checker</button>
+  <button role="tab" id="tab-fid"  aria-controls="pane-fid"  aria-selected="false">Fidelity</button>
+  <button role="tab" id="tab-pri"  aria-controls="pane-pri"  aria-selected="false">Pricing &amp; packages</button>
+  <button role="tab" id="tab-lic"  aria-controls="pane-lic"  aria-selected="false">Licensing &amp; scale</button>
+</nav>
+<section id="pane-cov" class="tabpane active" role="tabpanel" aria-labelledby="tab-cov"></section>
+<section id="pane-fid" class="tabpane" role="tabpanel" aria-labelledby="tab-fid"></section>
+<section id="pane-pri" class="tabpane" role="tabpanel" aria-labelledby="tab-pri"></section>
+<section id="pane-lic" class="tabpane" role="tabpanel" aria-labelledby="tab-lic"></section>
+<div id="pop" role="dialog" aria-live="polite"></div>
+<script type="application/json" id="data">/*__DATA_JSON__*/</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent);
+const SCORE = { 'Yes': 1, 'Partial': 0.5 };
+const CLS = { 'Yes': 'yes', 'Partial': 'partial', 'No': 'no', 'Not documented': 'nd' };
+const STATUSES = ['Yes', 'Partial', 'No', 'Not documented'];
+const pop = document.getElementById('pop');
+let popFor = null;
+
+function hidePop() { pop.style.display = 'none'; popFor = null; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
+document.addEventListener('click', e => { if (!pop.contains(e.target) && e.target !== popFor) hidePop(); });
+
+function showPop(cell, status, refs) {
+  pop.innerHTML = '';
+  const h = document.createElement('h5');
+  h.textContent = status;
+  pop.appendChild(h);
+  if (!refs || !refs.length) {
+    const p = document.createElement('div'); p.className = 'fn';
+    p.textContent = 'No footnote.'; pop.appendChild(p);
+  }
+  (refs || []).forEach(r => {
+    const d = document.createElement('div'); d.className = 'fn';
+    const id = document.createElement('span'); id.className = 'fid';
+    id.textContent = '[' + r.id + '] ';
+    d.appendChild(id);
+    const sp = document.createElement('span');
+    if (r.html) { sp.innerHTML = r.html; } else { sp.textContent = '(footnote not found)'; }
+    d.appendChild(sp);
+    pop.appendChild(d);
+  });
+  pop.style.display = 'block';
+  const r = cell.getBoundingClientRect();
+  const pw = Math.min(pop.offsetWidth || 400, window.innerWidth - 20);
+  let left = Math.min(r.left, window.innerWidth - pw - 10);
+  let top = r.bottom + 6;
+  if (top + (pop.offsetHeight || 200) > window.innerHeight - 10) top = Math.max(8, r.top - (pop.offsetHeight || 200) - 6);
+  pop.style.left = Math.max(8, left) + 'px';
+  pop.style.top = top + 'px';
+  popFor = cell;
+}
+
+function cellEl(c) {
+  const td = document.createElement('td');
+  td.className = 'cell ' + (CLS[c.s] || 'other');
+  td.textContent = c.s || '—';
+  if (c.refs && c.refs.length) {
+    td.setAttribute('tabindex', '0');
+    td.setAttribute('role', 'button');
+    td.setAttribute('aria-label', c.s + ' — ' + c.refs.length + ' footnote(s)');
+    const open = () => showPop(td, c.s, c.refs);
+    td.addEventListener('click', open);
+    td.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  }
+  return td;
+}
+
+/* Generic checker used by tabs 1 and 2.
+   spec = { groups: [{name, rows:[{id,label}]}], lookup: {rowId -> row}, key } */
+function buildChecker(root, spec, state) {
+  root.innerHTML = '';
+  const wrap = document.createElement('div'); wrap.className = 'checker';
+  const picker = document.createElement('div'); picker.className = 'picker';
+  const right = document.createElement('div'); right.style.flex = '1'; right.style.minWidth = '0';
+  const toggles = document.createElement('div'); toggles.className = 'toggles';
+  const summary = document.createElement('div'); summary.className = 'summary';
+  const tw = document.createElement('div'); tw.className = 'tablewrap';
+  right.append(toggles, summary, tw);
+  wrap.append(picker, right);
+  root.appendChild(wrap);
+
+  const cbs = {};   // rowId -> checkbox
+  spec.groups.forEach(g => {
+    const gd = document.createElement('div'); gd.className = 'grp';
+    const hd = document.createElement('div');
+    const gt = document.createElement('span'); gt.textContent = g.name; hd.appendChild(gt);
+    const a = document.createElement('button'); a.type = 'button'; a.textContent = 'all';
+    const n = document.createElement('button'); n.type = 'button'; n.textContent = 'none';
+    a.onclick = () => { g.rows.forEach(r => { state.sel.add(r.id); cbs[r.id].checked = true; }); sync(); };
+    n.onclick = () => { g.rows.forEach(r => { state.sel.delete(r.id); cbs[r.id].checked = false; }); sync(); };
+    hd.append(a, n); gd.appendChild(hd);
+    g.rows.forEach(r => {
+      const lb = document.createElement('label');
+      const cb = document.createElement('input'); cb.type = 'checkbox';
+      cb.checked = state.sel.has(r.id);
+      cb.onchange = () => { cb.checked ? state.sel.add(r.id) : state.sel.delete(r.id); sync(); };
+      cbs[r.id] = cb;
+      lb.append(cb, document.createTextNode(' ' + r.label));
+      gd.appendChild(lb);
+    });
+    picker.appendChild(gd);
+  });
+
+  // toggles
+  const mkToggle = (label, checked, fn) => {
+    const lb = document.createElement('label');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = checked;
+    cb.onchange = () => { fn(cb.checked); sync(); };
+    lb.append(cb, document.createTextNode(' ' + label));
+    toggles.appendChild(lb); return cb;
+  };
+  mkToggle('sort vendors by score', state.sort, v => state.sort = v);
+  mkToggle('hide rows where all shown vendors are equal', state.eq, v => state.eq = v);
+  const vhide = document.createElement('span'); vhide.textContent = 'vendors:';
+  toggles.appendChild(vhide);
+  D.vendors.forEach(v => {
+    const lb = document.createElement('label');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !state.hide.has(v);
+    cb.onchange = () => { cb.checked ? state.hide.delete(v) : state.hide.add(v); sync(); };
+    lb.append(cb, document.createTextNode(' ' + v));
+    toggles.appendChild(lb);
+  });
+
+  function shownVendors() {
+    let vs = D.vendors.filter(v => !state.hide.has(v));
+    if (state.sort) {
+      vs = vs.slice().sort((a, b) => scoreOf(b) - scoreOf(a) || D.vendors.indexOf(a) - D.vendors.indexOf(b));
+    }
+    return vs;
+  }
+  function selectedRows() {
+    const out = [];
+    spec.groups.forEach(g => {
+      const rows = [];
+      g.rows.forEach(r => { if (state.sel.has(r.id)) rows.push(spec.lookup[r.id]); });
+      if (rows.length) out.push({ group: g.name, rows: rows });
+    });
+    return out;
+  }
+  function allSelected() {
+    const out = [];
+    selectedRows().forEach(g => g.rows.forEach(r => out.push(r)));
+    return out;
+  }
+  function scoreOf(v) {
+    const i = D.vendors.indexOf(v); let s = 0;
+    allSelected().forEach(r => { s += SCORE[r.cells[i].s] || 0; });
+    return s;
+  }
+  function sync() {
+    saveHash();
+    const vs = shownVendors(), idx = vs.map(v => D.vendors.indexOf(v));
+    // summary
+    summary.innerHTML = '';
+    vs.forEach(v => {
+      const i = D.vendors.indexOf(v), cnt = { 'Yes': 0, 'Partial': 0, 'No': 0, 'Not documented': 0 };
+      let n = 0, score = 0, covered = 0;
+      const perGroup = [];
+      selectedRows().forEach(g => {
+        let gc = 0;
+        g.rows.forEach(r => {
+          const st = r.cells[i].s;
+          if (cnt[st] !== undefined) cnt[st]++;
+          n++;
+          score += SCORE[st] || 0;
+          if (st === 'Yes' || st === 'Partial') { covered++; gc++; }
+        });
+        perGroup.push(g.group + ' ' + gc + '/' + g.rows.length);
+      });
+      const card = document.createElement('div'); card.className = 'vcard';
+      const h = document.createElement('h4'); h.textContent = v; card.appendChild(h);
+      [['score', score + ' / ' + n], ['covered', covered + ' / ' + n],
+       ['Yes / Partial', cnt['Yes'] + ' / ' + cnt['Partial']],
+       ['No / Not doc.', cnt['No'] + ' / ' + cnt['Not documented']]
+      ].forEach(([k, val]) => {
+        const d = document.createElement('div'); d.textContent = k + ': ' + val; card.appendChild(d);
+      });
+      const pg = document.createElement('div'); pg.className = 'groups';
+      pg.textContent = perGroup.join(' · '); card.appendChild(pg);
+      summary.appendChild(card);
+    });
+    // table
+    tw.innerHTML = '';
+    const tbl = document.createElement('table');
+    const thead = tbl.createTHead().insertRow();
+    thead.insertCell().outerHTML = '<th scope="col">Item</th>';
+    vs.forEach(v => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = v; thead.appendChild(th); });
+    const tb = tbl.createTBody();
+    selectedRows().forEach(g => {
+      const shown = g.rows.filter(r => {
+        const vals = idx.map(i => r.cells[i].s);
+        return !(state.eq && vals.every(s => s === vals[0]));
+      });
+      if (!shown.length) return;
+      const gh = tb.insertRow(); gh.className = 'ghead';
+      const gtd = gh.insertCell(); gtd.colSpan = idx.length + 1; gtd.textContent = g.group;
+      shown.forEach(r => {
+        const tr = tb.insertRow();
+        const th = document.createElement('th'); th.scope = 'row'; th.textContent = r.label; tr.appendChild(th);
+        idx.forEach(i => tr.appendChild(cellEl(r.cells[i])));
+      });
+    });
+    tw.appendChild(tbl);
+  }
+  sync();
+}
+
+/* ---- header info ---- */
+(function () {
+  const cd = document.getElementById('checkdates');
+  cd.textContent = 'Check dates: ' + Object.entries(D.checkDates).map(([f, d]) => f + ' — ' + (d || '?')).join(' · ');
+  const ml = document.getElementById('mdlinks');
+  ml.appendChild(document.createTextNode('Source files: '));
+  ['Capability-Matrix.md', 'Coverage-Ranking.md', 'Pricing.md', 'Vendor-Questions.md'].forEach((f, i) => {
+    if (i) ml.appendChild(document.createTextNode(' · '));
+    const a = document.createElement('a'); a.href = f; a.textContent = f; ml.appendChild(a);
+  });
+  const vf = document.createElement('p'); vf.className = 'small';
+  vf.appendChild(document.createTextNode('Vendor detail: '));
+  D.vendors.forEach((v, i) => {
+    if (i) vf.appendChild(document.createTextNode(' · '));
+    const a = document.createElement('a'); a.href = D.vendorFiles[v]; a.textContent = v; vf.appendChild(a);
+  });
+  ml.parentNode.appendChild(vf);
+})();
+
+/* ---- checker state / hash ---- */
+const state = {
+  cov: { sel: new Set(), hide: new Set(), sort: false, eq: false },
+  fid: { sel: new Set(), hide: new Set(), sort: false, eq: false }
+};
+function defState(key) {
+  const spec = key === 'cov' ? covSpec : fidSpec;
+  spec.groups.forEach(g => g.rows.forEach(r => state[key].sel.add(r.id)));
+}
+function saveHash() {
+  const enc = k => {
+    const s = state[k];
+    const o = { s: [...s.sel], h: [...s.hide] };
+    if (s.sort) o.t = 1; if (s.eq) o.e = 1;
+    return k + '=' + encodeURIComponent(JSON.stringify(o));
+  };
+  history.replaceState(null, '', '#' + enc('cov') + '&' + enc('fid'));
+}
+function loadHash() {
+  const h = location.hash.slice(1);
+  h.split('&').forEach(p => {
+    const [k, v] = p.split('=');
+    if (!state[k] || !v) return;
+    try {
+      const o = JSON.parse(decodeURIComponent(v));
+      state[k].sel = new Set(o.s || []); state[k].hide = new Set(o.h || []);
+      state[k].sort = !!o.t; state[k].eq = !!o.e;
+    } catch (e) { defState(k); }
+  });
+}
+
+/* ---- tab 1 spec ---- */
+const covSpec = { groups: [], lookup: {} };
+D.groupOrder.forEach(gname => {
+  const g = { name: gname, rows: [] };
+  D.sections.forEach(s => s.rows.forEach(r => {
+    if (!r.scorable || r.group !== gname) return;
+    g.rows.push({ id: r.id, label: r.item });
+    covSpec.lookup[r.id] = { label: r.item, cells: r.cells, group: gname };
+  }));
+  if (g.rows.length) covSpec.groups.push(g);
+});
+
+/* ---- tab 2 spec ---- */
+const fidSpec = { groups: [], lookup: {} };
+D.fidelity.groups.forEach(gname => {
+  const g = { name: gname, rows: [] };
+  D.fidelity.rows.forEach(r => {
+    if (r.group !== gname) return;
+    g.rows.push({ id: r.id, label: r.n + '. ' + r.criterion });
+    fidSpec.lookup[r.id] = { label: r.n + '. ' + r.criterion, cells: r.cells, group: gname };
+  });
+  fidSpec.groups.push(g);
+});
+
+if (location.hash.length > 1) loadHash();
+['cov', 'fid'].forEach(k => { if (!state[k].sel.size && !location.hash.includes(k + '=')) defState(k); });
+
+buildChecker(document.getElementById('pane-cov'), covSpec, state.cov);
+buildChecker(document.getElementById('pane-fid'), fidSpec, state.fid);
+
+/* ---- tab 3: pricing ---- */
+(function () {
+  const root = document.getElementById('pane-pri');
+  const cards = document.createElement('div'); cards.className = 'cards';
+  D.vendors.forEach(v => {
+    const c = document.createElement('div'); c.className = 'pcard';
+    const h = document.createElement('h3');
+    const a = document.createElement('a'); a.href = D.vendorFiles[v]; a.textContent = v; h.appendChild(a);
+    c.appendChild(h);
+    const rows = D.pricing.filter(p => p.vendor === v);
+    if (!rows.length) { const d = document.createElement('div'); d.textContent = 'No package rows.'; c.appendChild(d); }
+    rows.forEach(p => {
+      const d = document.createElement('div'); d.className = 'pkg';
+      const b = document.createElement('b'); b.textContent = p.package; d.appendChild(b);
+      const pr = document.createElement('div'); pr.className = 'pr';
+      pr.textContent = (/^\d/.test(p.price) ? 'USD ' : '') + p.price + ' — ' + p.unit; d.appendChild(pr);
+      const inc = document.createElement('div'); inc.innerHTML = p.includes; d.appendChild(inc);
+      const src = document.createElement('div'); src.className = 'small mono'; src.innerHTML = p.source; d.appendChild(src);
+      c.appendChild(d);
+    });
+    cards.appendChild(c);
+  });
+  root.appendChild(cards);
+
+  const calc = document.createElement('div'); calc.className = 'calc';
+  calc.innerHTML = '<b>Indicative license cost</b> <span class="small">(list-price indication, license only)</span><br><br>' +
+    '<label>users <input type="number" id="in-u" value="170" min="0"></label> ' +
+    '<label>SharePoint GB to move <input type="number" id="in-g" value="0" min="0"></label> ' +
+    '<button type="button" id="q170">170</button> <button type="button" id="q6000">6,000</button>';
+  const res = document.createElement('div'); calc.appendChild(res);
+  root.appendChild(calc);
+  const fmt = n => 'USD ' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  function run() {
+    const u = Math.max(0, +document.getElementById('in-u').value || 0);
+    const g = Math.max(0, +document.getElementById('in-g').value || 0);
+    res.innerHTML = '';
+    const t = document.createElement('table');
+    const hr = t.createTHead().insertRow();
+    ['Vendor', 'Formula', 'Indication', 'Note'].forEach(x => { const th = document.createElement('th'); th.textContent = x; hr.appendChild(th); });
+    const tb = t.createTBody();
+    D.vendors.forEach(v => {
+      const c = D.calc[v]; if (!c) return;
+      const tr = tb.insertRow();
+      tr.insertCell().textContent = v;
+      tr.insertCell().textContent = c.label;
+      let val = '';
+      if (c.kind === 'flat') val = fmt(c.price) + ' / yr';
+      else if (c.kind === 'users') val = fmt(u * c.price);
+      else if (c.kind === 'userPlusGb') val = fmt(u * c.user + Math.ceil(g / 100) * c.gb);
+      else if (c.kind === 'bundles') val = fmt(Math.ceil(u / c.per) * c.price);
+      else if (c.kind === 'range') val = fmt(c.low) + '–' + fmt(c.high) + ' / operator / yr';
+      else if (c.kind === 'tiers') val = c.prices.map(fmt).join(' / ') + ' / yr';
+      else val = 'Quote';
+      tr.insertCell().textContent = val;
+      tr.insertCell().textContent = c.note || '';
+    });
+    res.appendChild(t);
+  }
+  document.getElementById('q170').onclick = () => { document.getElementById('in-u').value = 170; run(); };
+  document.getElementById('q6000').onclick = () => { document.getElementById('in-u').value = 6000; run(); };
+  document.getElementById('in-u').oninput = run;
+  document.getElementById('in-g').oninput = run;
+  run();
+})();
+
+/* ---- tab 4: licensing & scale ---- */
+(function () {
+  const root = document.getElementById('pane-lic');
+  const tw = document.createElement('div'); tw.className = 'tablewrap';
+  const t = document.createElement('table');
+  const hr = t.createTHead().insertRow();
+  hr.insertCell().outerHTML = '<th scope="col">Section</th><th scope="col">Item</th>';
+  D.vendors.forEach(v => { const th = document.createElement('th'); th.textContent = v; hr.appendChild(th); });
+  const tb = t.createTBody();
+  let lastSec = '';
+  D.infoRows.forEach(r => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = (r.section === lastSec ? '' : r.section);
+    lastSec = r.section;
+    tr.insertCell().textContent = r.item;
+    r.cells.forEach(c => tr.appendChild(cellEl(c)));
+  });
+  tw.appendChild(t); root.appendChild(tw);
+})();
+
+/* ---- tab switching ---- */
+document.querySelectorAll('nav.tabs button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', 'false'));
+    document.querySelectorAll('.tabpane').forEach(x => x.classList.remove('active'));
+    b.setAttribute('aria-selected', 'true');
+    document.getElementById(b.getAttribute('aria-controls')).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

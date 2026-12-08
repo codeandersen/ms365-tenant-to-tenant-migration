@@ -57,6 +57,7 @@ worked on). Users need Teams licenses both sides for chat migration.
 | Devices / Power Platform / Power BI | No / Not documented | No device migration ("Laptop" excluded from tenant bundle); Power Platform/Power BI not documented. |
 | Reporting | Yes | Audit, per-item status, project dashboards. |
 | Identity (users/groups) | Partial | User discovery + mapping table; DLs/security/mail-enabled groups migrate with membership; no hybrid-AD directory sync like Quest (GAL sync for coexistence instead). Cloudiway also sells an orchestrator wrapper around Microsoft's native cross-tenant mailbox engine (adds permission dump/restore around it). |
+| Planner Premium / Teams for Education / Viva Engage / Forms / Bookings | Not documented | Not found in Cloudiway docs. |
 
 ## Key documentation
 

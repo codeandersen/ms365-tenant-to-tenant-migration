@@ -2,3 +2,4 @@
 *.psm1 text eol=crlf
 *.psd1 text eol=crlf
 *.md text
+_SaaS-Migration-Tools/comparison.html text eol=lf

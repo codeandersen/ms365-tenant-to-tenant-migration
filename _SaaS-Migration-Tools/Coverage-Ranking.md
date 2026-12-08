@@ -12,32 +12,32 @@ A tool can be wide but shallow, for example when it moves every chat but posts t
 ## Method
 
 - **Scoring:** Yes = 1, Partial = 0.5, No and Not documented = 0. "Not documented" is also counted separately, because a high count means the score is uncertain rather than low.
-- **Breadth:** Computed from every workload row in [Capability-Matrix.md](Capability-Matrix.md) (groups Identity, Exchange, OneDrive, SharePoint, Teams and Other workloads), excluding the rows *Licensing model*, *Deployment* and *Required permissions* and the whole *Scale* group. That leaves 56 rows. The numbers below were computed from the matrix on the check date. Recompute them whenever the matrix changes.
+- **Breadth:** Computed from every workload row in [Capability-Matrix.md](Capability-Matrix.md) (groups Identity, Exchange, OneDrive, SharePoint, Teams and Other workloads), excluding the rows *Licensing model*, *Deployment* and *Required permissions* and the whole *Scale* group. That leaves 60 rows. The numbers below were computed from the matrix on the check date. Recompute them whenever the matrix changes.
 - **Fidelity:** Computed from the 16 criteria in the fidelity matrix below. They were checked against vendor help and KB pages first and marketing pages last. A marketing claim without help-page support counts as Partial at most.
-- **Matrix granularity:** Some matrix rows bundle several workloads (for example *Viva Engage / Forms / Bookings* is one row), so a tool that covers many niche workloads is slightly under-counted on breadth. The "only tool that documents" list below compensates for that.
+- **Matrix granularity:** Every Microsoft 365 workload that any vendor in this folder documents has its own row, including Planner Premium, Teams for Education, Viva Engage, Forms and Bookings. Large workloads such as Exchange still have more rows than small ones, so read the per-group columns, not only the total.
 
 ## Overall
 
-| Tool | Breadth (of 56) | Identity (8) | Exchange (12) | OneDrive (5) | SharePoint (10) | Teams (14) | Other workloads (7) | Breadth Not documented | Fidelity (of 16) | Fidelity Not documented |
+| Tool | Breadth (of 60) | Identity (8) | Exchange (12) | OneDrive (5) | SharePoint (10) | Teams (16) | Other workloads (9) | Breadth Not documented | Fidelity (of 16) | Fidelity Not documented |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ShareGate | 35 | 5 | 8 | 4 | 8 | 8 | 2 | 9 | 6 | 3 |
-| Cloudiway | 31 | 4.5 | 10 | 3 | 4 | 7.5 | 2 | 20 | 7.5 | 7 |
-| Quest ODM | 29 | 6.5 | 8.5 | 2 | 3 | 7.5 | 1.5 | 22 | 10 [f1] | 4 |
-| BitTitan | 29 | 1.5 | 8 | 4 | 7 | 6.5 | 2 | 14 | 2 | 11 |
-| AvePoint Fly | 28.5 | 5 | 8.5 | 3 | 4 | 4.5 | 3.5 | 24 | 6 | 5 |
-| Apps4.Pro | 28 | 2.5 | 4.5 | 3 | 4 | 11 | 3 | 19 | 7.5 | 4 |
-| CloudM | 21 | 2.5 | 5 | 2.5 | 3.5 | 5.5 | 2 | 27 | 4.5 | 9 |
-| Native | 18 | 2.5 | 6.5 | 2.5 | 4 | 2 | 0.5 | 3 | 4 | 1 |
-| Saketa | 15.5 | 2 | 0 | 0 | 5.5 | 7 | 1 | 34 | 2.5 | 12 |
+| ShareGate | 35 | 5 | 8 | 4 | 8 | 8 | 2 | 12 | 6 | 3 |
+| Apps4.Pro | 31.5 | 2.5 | 4.5 | 3 | 4 | 13 | 4.5 | 19 | 7.5 | 4 |
+| Cloudiway | 31 | 4.5 | 10 | 3 | 4 | 7.5 | 2 | 24 | 7.5 | 7 |
+| Quest ODM | 30 | 6.5 | 8.5 | 2 | 3 | 7.5 | 2.5 | 22 | 10 [f1] | 4 |
+| BitTitan | 29.5 | 1.5 | 8 | 4 | 7 | 7 | 2 | 17 | 2 | 11 |
+| AvePoint Fly | 29 | 5 | 8.5 | 3 | 4 | 5 | 3.5 | 23 | 6 | 5 |
+| CloudM | 21 | 2.5 | 5 | 2.5 | 3.5 | 5.5 | 2 | 31 | 4.5 | 9 |
+| Native | 18 | 2.5 | 6.5 | 2.5 | 4 | 2 | 0.5 | 4 | 4 | 1 |
+| Saketa | 15.5 | 2 | 0 | 0 | 5.5 | 7 | 1 | 38 | 2.5 | 12 |
 
-**Collaboration breadth (Teams + Other workloads, 21 rows):** Apps4.Pro 14, ShareGate 10, Cloudiway 9.5, Quest 9, BitTitan 8.5, AvePoint 8, Saketa 8, CloudM 7.5, Native 2.5.
+**Collaboration breadth (Teams + Other workloads, 25 rows):** Apps4.Pro 17.5, ShareGate 10, Quest 10, Cloudiway 9.5, BitTitan 9, AvePoint 8.5, Saketa 8, CloudM 7.5, Native 2.5.
 
 [f1] Quest's fidelity score assumes its **Import-API mode** (KB 4383714). In the standard Graph mode, messages are posted by the Migration Service account with author and time as text, and reactions are lost, which scores roughly like ShareGate on channels.
 
 ### What the numbers say
 
-- **Widest overall:** ShareGate, followed by Cloudiway, Quest, BitTitan, AvePoint and Apps4.Pro, which are close together. ShareGate also has the fewest "Not documented" cells among the third-party tools, so its score is the most certain.
-- **Widest on Teams and the niche workloads:** Apps4.Pro. It documents shared channels, meeting chats, Planner Premium, Power Automate, Power BI, Forms, Viva Engage and Bookings. It is thin on documented Exchange and identity detail, and secondary workloads are capped per tier (see [Apps4Pro-Migration-Manager.md](Apps4Pro-Migration-Manager.md)).
+- **Widest overall:** ShareGate, followed by Apps4.Pro, Cloudiway, Quest, BitTitan and AvePoint, which are close together. ShareGate also has the fewest "Not documented" cells among the third-party tools, so its score is the most certain.
+- **Widest on Teams and the niche workloads:** Apps4.Pro. It documents shared channels, meeting chats, Planner Premium, Teams for Education (classes, assignments, grades), Power Automate, Power BI, Forms and Viva Engage, and lists Bookings on its product page. It is thin on documented Exchange and identity detail, and secondary workloads are capped per tier (see [Apps4Pro-Migration-Manager.md](Apps4Pro-Migration-Manager.md)).
 - **Most faithful conversations:** Quest in Import-API mode, then Cloudiway and Apps4.Pro.
   - Quest and Cloudiway both use Microsoft's Teams import API, which keeps the original author and timestamp.
   - Apps4.Pro moves the most history, but documents the author and time of chats as HTML text, and does not migrate channel reactions.
@@ -200,13 +200,14 @@ Among the tools in this folder, as of the check date:
 |---|---|
 | Shared channels incl. membership | Apps4.Pro |
 | Planner Premium (sprints, dependencies, goals) | Apps4.Pro |
-| Forms, Viva Engage, Bookings | Apps4.Pro |
-| Power Apps | AvePoint Fly |
+| Forms, Viva Engage, Bookings (Bookings: product page only) | Apps4.Pro |
+| Teams for Education incl. assignments and grades | Apps4.Pro (BitTitan and AvePoint document class teams with limits) |
+| Power Apps (with a detailed support list) | AvePoint Fly |
 | On-prem AD migration + directory sync / coexistence | Quest ODM |
 | Native authorship and timestamps on **both** channel posts and private chats | Quest ODM (Import-API mode); Cloudiway documents it for channel posts and 1:1 chats |
 | 1:1 chats stay 1:1 | Microsoft native |
 
-Power BI is documented by Quest and Apps4.Pro, and Power Automate by AvePoint and Apps4.Pro, each with different scope (see [q6], [p4], [p5], [a4]).
+Power BI is documented by Quest and Apps4.Pro, and Power Automate by AvePoint and Apps4.Pro (Quest lists Power Automate and Power Apps in its higher subscription plans without detailed scope), each with different scope (see [q6], [p4], [p5], [a4]).
 
 ## How to use this
 

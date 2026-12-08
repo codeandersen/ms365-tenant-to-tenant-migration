@@ -1,6 +1,6 @@
 # ShareGate Migrate
 
-Checked: 2026-12-04
+Checked: 2026-12-08
 
 ShareGate Migrate is a desktop migration app (with a web planning workspace)
 covering Exchange Online, SharePoint, OneDrive, Teams, Entra ID, file shares,
@@ -56,6 +56,8 @@ confirm with ShareGate for hybrid source tenants.
 | Google Workspace / Box | Yes | Listed Pro sources. |
 | Power Platform / Power BI | Not documented | No T2T Power Apps/Power Automate/Power BI migration found in ShareGate docs. |
 | Reporting | Yes | Migration planning, validation and reporting built into the app. |
+| Forms | No | "Microsoft Forms is a Microsoft 365 workspace that ShareGate Migrate currently does not support" (<https://help.sharegate.com/en/articles/10236515-microsoft-forms>). |
+| Viva Engage / Bookings / Planner Premium / Teams for Education | Not documented | Not found in ShareGate help or pricing pages. |
 
 ## Key limitation articles
 
