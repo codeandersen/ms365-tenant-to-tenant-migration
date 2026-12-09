@@ -93,6 +93,22 @@ New/updated collections for the readiness report:
 | `CustomerKey.csv` | `Get-DataEncryptionPolicy` (Exchange) + `Get-SPODataEncryptionPolicy` (SPO) | Customer Key blocks OneDrive/SharePoint moves; skipped with a warning if the SPO cmdlet isn't in the installed module |
 | `SensitivityLabels.csv` | `Get-Label` — now also exports `EncryptionType`/`LabelActions` | flags user-defined-permission labels that block site moves |
 | `AdaptiveScopes.csv` | `Get-AdaptiveScope` (IPPS; `RetentionPolicies.csv` gains `AdaptiveScopeLocation`) | lets the reports flag retention policies whose OneDrive scope cannot be resolved statically — [Learn](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-adaptivescope) |
+
+## New-ToolMatchReport.ps1
+
+Offline, read-only. Reads the inventory folder, turns the metrics into
+per-workload evidence counts, applies the weight rules in
+[`tools/ToolMatch.WorkloadMap.psd1`](../tools/ToolMatch.WorkloadMap.psd1) and
+writes `ToolMatch.html` + `ToolMatch.profile.json` next to the inventory — a
+customer-confidential copy of `_SaaS-Migration-Tools/comparison.html` with a
+"Tenant match" tab: vendors ranked by match %, Critical/High gaps, and the
+pricing calculator pre-filled with licensed users and SharePoint GB. Metrics or
+CSVs the inventory does not hold become "Verify" rows, never zeros. Output must
+stay under `customers\<name>\` (enforced by `Assert-CustomerDataPath`).
+
+```
+.\New-ToolMatchReport.ps1 -InventoryPath .\customers\contoso\inventory\Inventory_Contoso_Source_20261022_090302
+```
 | `Mailboxes.csv` | new columns `AutoExpandingArchiveEnabled`, `DisabledArchiveGuid` (falls back to `Get-Mailbox` if EXO doesn't return it), `ArchiveQuota`, `ArchiveWarningQuota`, `AuxArchiveCount` (`Get-MailboxLocation -User <ExchangeGuid>`, counted where `MailboxLocationType` = `AuxArchive`) | per-mailbox "does the archive come along" in `Readiness.md` |
 | `MailboxStatistics.csv` | new `AuxArchiveCount` column | aux archive count per archive-enabled mailbox |
 | `summary.json` | new metrics `autoExpandingArchiveCount`, `auxArchiveMailboxCount`, `disabledArchiveCount`, `orgAutoExpandingArchive` | archive overview |

@@ -15,11 +15,17 @@
 
 .PARAMETER OutputPath
     HTML file to write. Default: <SourceFolder>/comparison.html.
+
+.PARAMETER TenantProfilePath
+    Optional ToolMatch.profile.json (see 00-Assessment\New-ToolMatchReport.ps1).
+    When set the page gains a customer-confidential "Tenant match" tab, so the
+    output must live under customers\<name>\ (enforced via Assert-CustomerDataPath).
 #>
 [CmdletBinding()]
 param(
     [string]$SourceFolder = (Join-Path $PSScriptRoot '..\_SaaS-Migration-Tools'),
-    [string]$OutputPath
+    [string]$OutputPath,
+    [string]$TenantProfilePath
 )
 if (-not $OutputPath) { $OutputPath = Join-Path $SourceFolder 'comparison.html' }
 
@@ -316,7 +322,12 @@ function Get-CellJson {
 
 function New-ComparisonModel {
     # Builds the data model embedded in the HTML.
-    param([Parameter(Mandatory)][string]$SourceFolder)
+    # -TenantProfile: parsed ToolMatch.profile.json; rows keyed 'Section|Item'
+    # are mapped onto model row ids and validated (unknown keys throw).
+    param(
+        [Parameter(Mandatory)][string]$SourceFolder,
+        $TenantProfile
+    )
     $cfg = Get-ComparisonConfig
     $matrixPath   = Join-Path $SourceFolder 'Capability-Matrix.md'
     $fidelityPath = Join-Path $SourceFolder 'Coverage-Ranking.md'
@@ -401,6 +412,36 @@ function New-ComparisonModel {
             note  = 'Caps on Forms, Viva Engage, Power Automate, Power BI, Planner Premium.' }
     }
 
+    # ---- optional tenant profile (customer output only)
+    $profileOut = $null
+    if ($TenantProfile) {
+        $byKey = @{}
+        foreach ($sec in $sectionsOut) {
+            foreach ($r in $sec.rows) { if ($r.scorable) { $byKey["$($sec.name)|$($r.item)"] = $r.id } }
+        }
+        $prows = [ordered]@{}
+        foreach ($prop in $TenantProfile.rows.PSObject.Properties) {
+            $key = $prop.Name
+            if (-not $byKey.Contains($key)) {
+                throw "Tenant profile row '$key' does not match a scorable Capability-Matrix row"
+            }
+            $prows[$byKey[$key]] = $prop.Value
+        }
+        $fids = [System.Collections.Generic.List[string]]::new()
+        $fvalid = @{}
+        foreach ($fr in $frows) { $fvalid[[int]$fr.n] = $fr.id }
+        foreach ($n in $TenantProfile.fidSel) {
+            if ($fvalid.Contains([int]$n)) { $fids.Add($fvalid[[int]$n]) }
+        }
+        $profileOut = [ordered]@{
+            tenant           = $TenantProfile.tenant
+            concealedReports = [bool]$TenantProfile.concealedReports
+            rows             = $prows
+            fidSel           = @($fids)
+            pricing          = $TenantProfile.pricing
+        }
+    }
+
     $dates = [ordered]@{}
     foreach ($f in @('Capability-Matrix.md','Coverage-Ranking.md','Pricing.md')) {
         $dates[$f] = Get-CheckDate -Path (Join-Path $SourceFolder $f)
@@ -416,6 +457,7 @@ function New-ComparisonModel {
         groupOrder  = $cfg.DisplayGroupOrder
         pricing     = $pricing
         calc        = $calc
+        profile     = $profileOut
     }
 }
 
@@ -428,7 +470,15 @@ function New-ComparisonHtml {
 
 # ---------------------------------------------------------------- main
 
-$model = New-ComparisonModel -SourceFolder $SourceFolder
+$tenantProfile = $null
+if ($TenantProfilePath) {
+    Import-Module (Join-Path $PSScriptRoot 'Common.psm1') -Force
+    Assert-CustomerDataPath -Path $OutputPath
+    if (-not (Test-Path $TenantProfilePath)) { throw "Tenant profile not found: $TenantProfilePath" }
+    $tenantProfile = Get-Content -Raw $TenantProfilePath | ConvertFrom-Json
+}
+
+$model = New-ComparisonModel -SourceFolder $SourceFolder -TenantProfile $tenantProfile
 $html  = New-ComparisonHtml -Model $model
 # Deterministic output: LF endings, UTF-8 without BOM.
 $html  = $html -replace "`r`n", "`n"

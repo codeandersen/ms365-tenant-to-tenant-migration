@@ -45,6 +45,14 @@ td.other{color:#333}
 .toggles{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
 .toggles label{display:inline-flex;gap:.3rem;align-items:center;cursor:pointer}
 #pop{position:fixed;z-index:10;max-width:26rem;max-height:60vh;overflow:auto;background:#fff;border:1px solid #8c959f;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:.8rem;display:none;font-size:.85rem}
+.banner{background:#fdeaea;border:1px solid #b3261e;color:#7a1a15;padding:.5rem .8rem;border-radius:6px;font-weight:600;margin-bottom:.6rem}
+.warnline{background:#fff7e0;border:1px solid #d9a400;color:#5c4700;padding:.4rem .8rem;border-radius:6px;margin-bottom:.6rem;font-size:.85rem}
+.mcard{border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;min-width:200px;max-width:300px;background:#fff}
+.mcard .pct{font-size:1.4rem;font-weight:700}
+.mcard .gaps{font-size:.75rem;color:#7a1a15;margin-top:.3rem}
+.mcard .price{font-size:.8rem;color:#1d6b2e;font-weight:600;margin-top:.3rem}
+details.closed{border:1px solid var(--line);border-radius:6px;padding:.4rem .7rem;margin-top:.8rem;font-size:.85rem}
+.verify{margin-top:.8rem;font-size:.85rem}
 #pop h5{margin:.1rem 0 .4rem;font-size:.85rem}
 #pop .fn{margin:.35rem 0}
 #pop .fid{font-weight:600;color:var(--acc)}
@@ -80,11 +88,13 @@ kbd,b{white-space:normal}
   <p class="small" id="mdlinks"></p>
 </header>
 <nav class="tabs" role="tablist" aria-label="Views">
+  <button role="tab" id="tab-match" aria-controls="pane-match" aria-selected="false" hidden>Tenant match</button>
   <button role="tab" id="tab-cov"  aria-controls="pane-cov"  aria-selected="true">Coverage checker</button>
   <button role="tab" id="tab-fid"  aria-controls="pane-fid"  aria-selected="false">Fidelity</button>
   <button role="tab" id="tab-pri"  aria-controls="pane-pri"  aria-selected="false">Pricing &amp; packages</button>
   <button role="tab" id="tab-lic"  aria-controls="pane-lic"  aria-selected="false">Licensing &amp; scale</button>
 </nav>
+<section id="pane-match" class="tabpane" role="tabpanel" aria-labelledby="tab-match" hidden></section>
 <section id="pane-cov" class="tabpane active" role="tabpanel" aria-labelledby="tab-cov"></section>
 <section id="pane-fid" class="tabpane" role="tabpanel" aria-labelledby="tab-fid"></section>
 <section id="pane-pri" class="tabpane" role="tabpanel" aria-labelledby="tab-pri"></section>
@@ -94,7 +104,22 @@ kbd,b{white-space:normal}
 <script>
 'use strict';
 const D = JSON.parse(document.getElementById('data').textContent);
+const P = D.profile || null;   // tenant profile; null on the public page
 const SCORE = { 'Yes': 1, 'Partial': 0.5 };
+const fmtUSD = n => 'USD ' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+const WLABEL = { 3: 'Critical', 2: 'High', 1: 'Normal', 0: 'Normal' };
+/* Indicative license price for vendor v; returns {text, value|null}. */
+function priceFor(v, users, gb) {
+  const c = D.calc[v]; if (!c) return { text: '—', value: null };
+  const u = Math.max(0, users || 0), g = Math.max(0, gb || 0);
+  if (c.kind === 'flat') return { text: fmtUSD(c.price) + ' / yr', value: c.price };
+  if (c.kind === 'users') return { text: fmtUSD(u * c.price), value: u * c.price };
+  if (c.kind === 'userPlusGb') return { text: fmtUSD(u * c.user + Math.ceil(g / 100) * c.gb), value: u * c.user + Math.ceil(g / 100) * c.gb };
+  if (c.kind === 'bundles') return { text: fmtUSD(Math.ceil(u / c.per) * c.price), value: Math.ceil(u / c.per) * c.price };
+  if (c.kind === 'range') return { text: fmtUSD(c.low) + '–' + fmtUSD(c.high) + ' / operator / yr', value: null };
+  if (c.kind === 'tiers') return { text: c.prices.map(fmtUSD).join(' / ') + ' / yr', value: null };
+  return { text: 'Quote', value: null };
+}
 const CLS = { 'Yes': 'yes', 'Partial': 'partial', 'No': 'no', 'Not documented': 'nd' };
 const STATUSES = ['Yes', 'Partial', 'No', 'Not documented'];
 const pop = document.getElementById('pop');
@@ -315,6 +340,14 @@ const state = {
 };
 function defState(key) {
   const spec = key === 'cov' ? covSpec : fidSpec;
+  if (P && key === 'cov') {
+    // default = the workloads the tenant uses
+    spec.groups.forEach(g => g.rows.forEach(r => {
+      if (P.rows[r.id] && P.rows[r.id].status === 'InUse') state.cov.sel.add(r.id);
+    }));
+    return;
+  }
+  if (P && key === 'fid') { P.fidSel.forEach(id => state.fid.sel.add(id)); return; }
   spec.groups.forEach(g => g.rows.forEach(r => state[key].sel.add(r.id)));
 }
 function saveHash() {
@@ -400,7 +433,11 @@ buildChecker(document.getElementById('pane-fid'), fidSpec, state.fid);
     '<button type="button" id="q170">170</button> <button type="button" id="q6000">6,000</button>';
   const res = document.createElement('div'); calc.appendChild(res);
   root.appendChild(calc);
-  const fmt = n => 'USD ' + n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  if (P && P.pricing) {
+    document.getElementById('in-u').value = P.pricing.users;
+    document.getElementById('in-g').value = P.pricing.gb;
+  }
+  const fmt = fmtUSD;
   function run() {
     const u = Math.max(0, +document.getElementById('in-u').value || 0);
     const g = Math.max(0, +document.getElementById('in-g').value || 0);
@@ -414,15 +451,7 @@ buildChecker(document.getElementById('pane-fid'), fidSpec, state.fid);
       const tr = tb.insertRow();
       tr.insertCell().textContent = v;
       tr.insertCell().textContent = c.label;
-      let val = '';
-      if (c.kind === 'flat') val = fmt(c.price) + ' / yr';
-      else if (c.kind === 'users') val = fmt(u * c.price);
-      else if (c.kind === 'userPlusGb') val = fmt(u * c.user + Math.ceil(g / 100) * c.gb);
-      else if (c.kind === 'bundles') val = fmt(Math.ceil(u / c.per) * c.price);
-      else if (c.kind === 'range') val = fmt(c.low) + '–' + fmt(c.high) + ' / operator / yr';
-      else if (c.kind === 'tiers') val = c.prices.map(fmt).join(' / ') + ' / yr';
-      else val = 'Quote';
-      tr.insertCell().textContent = val;
+      tr.insertCell().textContent = priceFor(v, u, g).text;
       tr.insertCell().textContent = c.note || '';
     });
     res.appendChild(t);
@@ -463,6 +492,125 @@ document.querySelectorAll('nav.tabs button').forEach(b => {
     document.getElementById(b.getAttribute('aria-controls')).classList.add('active');
   });
 });
+
+/* ---- tenant match tab (profile only; absent on the public page) ---- */
+const mInc = new Set();   // Unknown rows ticked into the score at Normal weight
+function buildMatch(root) {
+  root.innerHTML = '';
+  const banner = document.createElement('div'); banner.className = 'banner';
+  banner.textContent = 'Customer-confidential – generated from inventory, do not commit';
+  root.appendChild(banner);
+  const meta = document.createElement('p'); meta.className = 'small';
+  meta.textContent = 'Tenant: ' + P.tenant.name + ' · collected ' + P.tenant.collectedAt;
+  root.appendChild(meta);
+  if (P.concealedReports) {
+    const w = document.createElement('div'); w.className = 'warnline';
+    w.textContent = 'Usage reports are concealed in this tenant — user-level counts may be lower than reality.';
+    root.appendChild(w);
+  }
+  // rows in scope: InUse plus ticked Unknown (Normal weight)
+  const scored = [];
+  Object.keys(P.rows).forEach(id => {
+    const p = P.rows[id]; const r = covSpec.lookup[id]; if (!r) return;
+    if (p.status === 'InUse' || (p.status === 'Unknown' && mInc.has(id))) {
+      scored.push({ id: id, label: r.label, cells: r.cells, group: r.group,
+                    weight: p.status === 'InUse' ? p.weight : 1, p: p });
+    }
+  });
+  // vendor ranking
+  const stats = D.vendors.map((v, i) => {
+    let sw = 0, ss = 0; const crit = [], high = [];
+    scored.forEach(r => {
+      const w = r.weight, s = r.cells[i].s;
+      sw += w; ss += w * (SCORE[s] || 0);
+      if (w >= 2 && (s === 'No' || s === 'Not documented')) (w === 3 ? crit : high).push(r.group + ': ' + r.label);
+    });
+    return { v: v, pct: sw ? Math.round(100 * ss / sw) : 0, crit: crit, high: high };
+  }).sort((a, b) => b.pct - a.pct || D.vendors.indexOf(a.v) - D.vendors.indexOf(b.v));
+  const cards = document.createElement('div'); cards.className = 'summary';
+  stats.forEach(st => {
+    const c = document.createElement('div'); c.className = 'mcard';
+    const h = document.createElement('h4'); h.textContent = st.v; c.appendChild(h);
+    const pc = document.createElement('div'); pc.className = 'pct'; pc.textContent = st.pct + ' %'; c.appendChild(pc);
+    [['Critical gaps', st.crit], ['High gaps', st.high]].forEach(([k, list]) => {
+      const d = document.createElement('div'); d.className = 'gaps';
+      d.textContent = k + ': ' + list.length + (list.length ? ' — ' + list.join(', ') : '');
+      c.appendChild(d);
+    });
+    if (!st.crit.length && !st.high.length) {
+      const d = document.createElement('div'); d.className = 'gaps';
+      d.textContent = 'gaps or unverified: none at High/Critical weight'; c.appendChild(d);
+    }
+    const pr = document.createElement('div'); pr.className = 'price';
+    pr.textContent = priceFor(st.v, P.pricing.users, P.pricing.gb).text; c.appendChild(pr);
+    cards.appendChild(c);
+  });
+  const cap = document.createElement('p'); cap.className = 'small';
+  cap.textContent = 'gaps = weight ≥ 2 rows where the vendor is No or Not documented (gap or unverified). Prices: list-price indication, license only.';
+  root.append(cards, cap);
+  // evidence table grouped by display group
+  const tw = document.createElement('div'); tw.className = 'tablewrap';
+  const t = document.createElement('table');
+  const hr = t.createTHead().insertRow();
+  ['Item', 'Tenant evidence', 'Weight'].forEach(x => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = x; hr.appendChild(th); });
+  D.vendors.forEach(v => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = v; hr.appendChild(th); });
+  const tb = t.createTBody();
+  D.groupOrder.forEach(gname => {
+    const rows = scored.filter(r => r.group === gname);
+    if (!rows.length) return;
+    const gh = tb.insertRow(); gh.className = 'ghead';
+    const gtd = gh.insertCell(); gtd.colSpan = D.vendors.length + 3; gtd.textContent = gname;
+    rows.forEach(r => {
+      const tr = tb.insertRow();
+      const th = document.createElement('th'); th.scope = 'row'; th.textContent = r.label; tr.appendChild(th);
+      tr.insertCell().textContent = r.p.count === null ? '—' : (+r.p.count).toLocaleString('en-US') + ' ' + r.p.unit;
+      tr.insertCell().textContent = WLABEL[r.weight] || 'Normal';
+      r.cells.forEach(c => tr.appendChild(cellEl(c)));
+    });
+  });
+  tw.appendChild(t); root.appendChild(tw);
+  // verify list (Unknown: not collected by the inventory)
+  const unknown = Object.keys(P.rows).filter(id => P.rows[id].status === 'Unknown' && covSpec.lookup[id]);
+  if (unknown.length) {
+    const box = document.createElement('div'); box.className = 'verify';
+    const vt = document.createElement('b'); vt.textContent = 'Verify (not collected by inventory):'; box.appendChild(vt);
+    unknown.forEach(id => {
+      const p = P.rows[id];
+      const lb = document.createElement('label'); lb.style.display = 'block';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = mInc.has(id);
+      cb.onchange = () => { cb.checked ? mInc.add(id) : mInc.delete(id); buildMatch(root); };
+      lb.append(cb, document.createTextNode(' ' + covSpec.lookup[id].label + ' — ' + (p.reason || 'not collected')));
+      box.appendChild(lb);
+    });
+    const n = document.createElement('p'); n.className = 'small';
+    n.textContent = 'Ticked rows join the score at Normal weight.'; box.appendChild(n);
+    root.appendChild(box);
+  }
+  // collapsed not-used / excluded lists
+  const notUsed = Object.keys(P.rows).filter(id => P.rows[id].status === 'NotUsed' && covSpec.lookup[id]);
+  const excluded = Object.keys(P.rows).filter(id => P.rows[id].status === 'Excluded' && covSpec.lookup[id]);
+  const det = document.createElement('details'); det.className = 'closed';
+  const sm = document.createElement('summary');
+  sm.textContent = 'Not used (' + notUsed.length + ')' + (excluded.length ? ' · excluded (' + excluded.length + ')' : '');
+  det.appendChild(sm);
+  const np = document.createElement('p');
+  np.textContent = notUsed.map(id => covSpec.lookup[id].label).join(' · ') || 'None';
+  det.appendChild(np);
+  if (excluded.length) {
+    const ep = document.createElement('p'); ep.className = 'small';
+    ep.textContent = 'Excluded: ' + excluded.map(id => covSpec.lookup[id].label).join(' · ');
+    det.appendChild(ep);
+  }
+  root.appendChild(det);
+}
+if (P) {
+  const tb = document.getElementById('tab-match'), pane = document.getElementById('pane-match');
+  tb.hidden = false; pane.hidden = false;
+  document.querySelectorAll('nav.tabs button').forEach(x => x.setAttribute('aria-selected', 'false'));
+  document.querySelectorAll('.tabpane').forEach(x => x.classList.remove('active'));
+  tb.setAttribute('aria-selected', 'true'); pane.classList.add('active');
+  buildMatch(pane);
+}
 </script>
 </body>
 </html>

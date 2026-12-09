@@ -7,3 +7,4 @@
 - Files adapted from mezbauddin/M365_Tenant_to_Tenant_Migration_Toolkit@4de1a31 keep the attribution header and are listed in `THIRD-PARTY-NOTICES.md`.
 - English only.
 - After editing `_SaaS-Migration-Tools/*.md`, regenerate `comparison.html` with `tools/New-SaaSComparisonHtml.ps1`.
+- New Capability-Matrix rows also need an entry in `tools/ToolMatch.WorkloadMap.psd1`.

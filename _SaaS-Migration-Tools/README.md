@@ -42,7 +42,7 @@ It answers: *what does each vendor actually document that their tool moves?*
 | [Apps4Pro-Migration-Manager.md](Apps4Pro-Migration-Manager.md) | Apps4.Pro (browser extension; broad workload list incl. Planner Premium, Power BI, Forms). |
 | [Vendor-Questions.md](Vendor-Questions.md) | The question list to send every vendor before deciding. |
 | [Pricing.md](Pricing.md) | Public list prices and packages per vendor, plus indicative cost formulas. |
-| [comparison.html](comparison.html) | Interactive comparison page generated from these files. |
+| [comparison.html](comparison.html) | Interactive comparison page generated from these files. A customer-confidential variant ranked to one tenant's inventory is produced by `00-Assessment/New-ToolMatchReport.ps1` (output stays under `customers/`). |
 
 `comparison.html` is **generated** by `tools/New-SaaSComparisonHtml.ps1` — do not
 edit it by hand; regenerate it after editing any `*.md` data file in this
